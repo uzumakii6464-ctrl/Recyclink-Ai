@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecycLink AI – Turning Recycled Plastic into Global Business</title>
+<style>
+  :root { --bg:#06140f; --card:#0f2a20; --line:#1f4a39; --text:#e6f4ee; --muted:#8fb5a5; --accent:#34d399; --accent2:#a3e635; --bad:#f87171; --warn:#fbbf24; --blue:#38bdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:16px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:22px; } header h1 span { color:var(--accent); }
+  nav { display:flex; gap:6px; overflow-x:auto; padding:10px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:5; }
+  nav button { background:transparent; color:var(--muted); border:1px solid var(--line); padding:8px 14px; border-radius:20px; white-space:nowrap; font-weight:600; cursor:pointer; }
+  nav button.on { background:var(--accent); color:#04231a; border-color:var(--accent); }
+  main { max-width:1080px; margin:0 auto; padding:20px; }
+  .page { display:none; } .page.on { display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .card h2 { margin:0 0 12px; font-size:15px; color:var(--accent); text-transform:uppercase; letter-spacing:.05em; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+  input, select, textarea { width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); background:#04100b; color:var(--text); font-size:14px; font-family:inherit; }
+  button { background:var(--accent); color:#04231a; border:0; padding:11px 16px; border-radius:8px; font-weight:700; cursor:pointer; font-size:14px; }
+  button:disabled { opacity:.5; cursor:wait; }
+  button.ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  button.sm { padding:6px 10px; font-size:12px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
+  .row > * { flex:1; min-width:150px; }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:24px; text-align:center; color:var(--muted); cursor:pointer; }
+  .drop.hover { border-color:var(--accent); color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
+  .field { background:#04100b; border-radius:8px; padding:10px; }
+  .field b { display:block; font-size:11px; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+  .big { font-size:26px; font-weight:800; }
+  .hidden { display:none !important; }
+  pre { white-space:pre-wrap; background:#04100b; padding:12px; border-radius:8px; font-size:14px; font-family:inherit; margin:0; }
+  .status { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:12px; text-transform:uppercase; }
+  .pill { padding:3px 10px; border-radius:12px; font-size:12px; font-weight:700; display:inline-block; background:#123; color:var(--blue); }
+  .score { font-weight:800; font-size:20px; }
+  .buyer { background:#04100b; border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .buyer h3 { margin:0 0 4px; font-size:16px; }
+  .note { border-left:4px solid var(--warn); background:#04100b; padding:10px 12px; border-radius:8px; font-size:13px; color:var(--muted); }
+  .empty { color:var(--muted); text-align:center; padding:20px; }
+  .kpi .big { color:var(--accent2); }
+  a { color:var(--blue); }
+  .flag { padding:10px 12px; border-radius:8px; margin:6px 0; border-left:4px solid var(--warn); background:#04100b; }
+  #quoteDoc { background:#fff; color:#111; padding:32px; border-radius:8px; }
+  #quoteDoc th, #quoteDoc td { border-bottom:1px solid #ddd; color:#111; }
+  @media print { body * { visibility:hidden; } #quoteDoc, #quoteDoc * { visibility:visible; } #quoteDoc { position:absolute; top:0; left:0; width:100%; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>♻️ RecycLink <span>AI</span></h1>
+  <div class="status">Turning recycled plastic into global business opportunities · powered by Google Gemini</div>
+</header>
+
+<nav id="nav">
+  <button data-p="dash" class="on">📊 Dashboard</button>
+  <button data-p="material">🔬 Material Analyzer</button>
+  <button data-p="buyers">🌍 Buyer Matcher</button>
+  <button data-p="leads">📇 Leads</button>
+  <button data-p="sales">✉️ Sales Assistant</button>
+  <button data-p="quote">🧾 Quote</button>
+  <button data-p="market">📈 Market Insights</button>
+  <button data-p="settings">⚙️ Settings</button>
+</nav>
+
+<main>
+<!-- ============ DASHBOARD ============ -->
+<section class="page on" id="p-dash">
+  <div class="grid kpi" id="kpis"></div>
+  <div class="card"><h2>My materials</h2><div style="overflow-x:auto"><table id="matTable"></table></div></div>
+  <div class="card"><h2>Lead pipeline</h2><div class="grid" id="pipeline"></div></div>
+</section>
+
+<!-- ============ MATERIAL ANALYZER ============ -->
+<section class="page" id="p-material">
+  <div class="card">
+    <h2>Add material</h2>
+    <div class="row">
+      <div><label>Material</label><select id="m_type">
+        <option>LDPE</option><option>HDPE</option><option>PET</option><option>PP</option><option>PC</option><option>PVC</option><option>PS</option><option>ABS</option><option>Mixed plastics</option></select></div>
+      <div><label>Form</label><select id="m_form"><option>Bales</option><option>Regrind / flakes</option><option>Pellets</option><option>Rolls / film</option><option>Purge / lumps</option></select></div>
+      <div><label>Grade</label><select id="m_grade"><option>A Grade</option><option>B Grade</option><option>C Grade</option><option>Not sure (let AI grade)</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>Color</label><input id="m_color" placeholder="e.g. Natural / Clear / Mixed colors"></div>
+      <div><label>Origin</label><input id="m_origin" placeholder="e.g. USA"></div>
+      <div><label>Quantity (MT / month)</label><input id="m_qty" type="number" placeholder="500"></div>
+    </div>
+    <div class="row">
+      <div><label>Target price (USD / MT, optional)</label><input id="m_price" type="number"></div>
+      <div><label>Loading port</label><input id="m_port" placeholder="e.g. Los Angeles, CA"></div>
+    </div>
+    <label>Other specs (contamination %, MFI, source, packing…)</label>
+    <textarea id="m_notes" rows="2" placeholder="e.g. post-industrial stretch film, 98% clean, no labels, 40HC loads ~22 MT"></textarea>
+    <label style="margin-top:12px">Photo of the material (optional, recommended)</label>
+    <div class="drop" id="mDrop">📸 Tap or drop a photo of bales / regrind<input id="mFile" type="file" accept="image/*" class="hidden"></div>
+    <div class="row" style="margin-top:12px"><button id="mBtn" onclick="analyzeMaterial()">Analyze with Gemini</button></div>
+    <p id="mStatus" class="status"></p>
+  </div>
+  <div class="card hidden" id="mOut">
+    <h2>AI material report</h2>
+    <div class="grid" id="mGrid"></div>
+    <div id="mFlags" style="margin-top:10px"></div>
+    <p><b>Best buyer types:</b> <span id="mBuyers"></span></p>
+    <p><b>Typical end uses:</b> <span id="mUses"></span></p>
+    <p><b>Listing title:</b> <span id="mTitle"></span></p>
+    <button onclick="saveMaterial()">Save material</button>
+  </div>
+</section>
+
+<!-- ============ BUYER MATCHER ============ -->
+<section class="page" id="p-buyers">
+  <div class="card">
+    <h2>Find & match buyers</h2>
+    <div class="row">
+      <div><label>Material</label><select id="b_mat"></select></div>
+      <div><label>Target country / region</label><input id="b_country" placeholder="e.g. Vietnam, India, Turkey, Malaysia"></div>
+      <div><label>Buyer type</label><select id="b_type"><option>Any</option><option>Recycling / pelletizing plant</option><option>Film / packaging manufacturer</option><option>Importer / trader</option><option>Compounder</option></select></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="bBtn" onclick="findBuyers()">Search with Gemini + Google</button></div>
+    <p id="bStatus" class="status"></p>
+    <div class="note">Gemini searches the public web live and shows its sources. Treat every result as a <b>lead to verify</b>: check the company website, business registration, import licence and trade references before shipping or accepting payment terms.</div>
+  </div>
+  <div id="bOut" class="hidden" style="display:grid;gap:12px"></div>
+
+  <div class="card">
+    <h2>Match a buyer requirement</h2>
+    <p class="status" style="margin-top:0">Paste a buyer's WTB (want-to-buy) post or enquiry email. Gemini scores how well it fits your material.</p>
+    <div class="row"><div><label>Your material</label><select id="r_mat"></select></div></div>
+    <label>Buyer requirement</label>
+    <textarea id="r_text" rows="4" placeholder="e.g. WTB LDPE film bales, natural 98/2, 200 MT monthly, CIF Haiphong, LC at sight…"></textarea>
+    <div class="row" style="margin-top:12px"><button id="rBtn" onclick="matchReq()">Check match</button></div>
+    <p id="rStatus" class="status"></p>
+    <div id="rOut"></div>
+  </div>
+</section>
+
+<!-- ============ LEADS ============ -->
+<section class="page" id="p-leads">
+  <div class="card">
+    <h2>Add lead manually</h2>
+    <div class="row">
+      <div><label>Company</label><input id="l_name"></div>
+      <div><label>Country</label><input id="l_country"></div>
+      <div><label>Contact / email / WhatsApp</label><input id="l_contact"></div>
+    </div>
+    <div class="row">
+      <div><label>Website</label><input id="l_web"></div>
+      <div><label>Interested in</label><select id="l_mat"></select></div>
+      <button onclick="addLeadManual()">Add lead</button>
+    </div>
+  </div>
+  <div class="card"><h2>All leads</h2><div style="overflow-x:auto"><table id="leadTable"></table></div></div>
+</section>
+
+<!-- ============ SALES ASSISTANT ============ -->
+<section class="page" id="p-sales">
+  <div class="card">
+    <h2>AI sales assistant</h2>
+    <div class="row">
+      <div><label>Message type</label><select id="s_type">
+        <option>First introduction email (cold outreach)</option>
+        <option>Reply to buyer enquiry with offer</option>
+        <option>Follow-up (no reply yet)</option>
+        <option>Send photos / sample offer</option>
+        <option>Price negotiation reply</option>
+        <option>LinkedIn / WhatsApp short message</option>
+      </select></div>
+      <div><label>Lead</label><select id="s_lead"></select></div>
+      <div><label>Material</label><select id="s_mat"></select></div>
+    </div>
+    <div class="row">
+      <div><label>Language</label><select id="s_lang"><option>English</option><option>Vietnamese</option><option>Turkish</option><option>Spanish</option><option>Chinese (Simplified)</option><option>Arabic</option><option>Hindi</option><option>Bahasa Indonesia</option><option>Malay</option><option>Urdu</option></select></div>
+      <div><label>Extra notes (optional)</label><input id="s_notes" placeholder="e.g. they asked for 2 trial loads, offer $430 CIF"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="sBtn" onclick="draftSales()">Draft with Gemini</button></div>
+    <p id="sStatus" class="status"></p>
+  </div>
+  <div class="card hidden" id="sOut">
+    <h2>Draft</h2><pre id="sText"></pre>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" onclick="copyEl('sText')">Copy</button>
+      <button class="ghost" onclick="emailIt()">Email</button>
+      <button class="ghost" onclick="waIt()">WhatsApp</button>
+      <button class="ghost" onclick="markContacted()">Mark lead as Contacted</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUOTE ============ -->
+<section class="page" id="p-quote">
+  <div class="card">
+    <h2>Quote generator</h2>
+    <div class="row">
+      <div><label>Material</label><select id="q_mat" onchange="fillQuote()"></select></div>
+      <div><label>Buyer (lead)</label><select id="q_lead"></select></div>
+    </div>
+    <div class="row">
+      <div><label>Quantity (MT)</label><input id="q_qty" type="number"></div>
+      <div><label>MT per container</label><input id="q_per" type="number" value="22"></div>
+      <div><label>Incoterm</label><select id="q_inc"><option>FOB</option><option>CFR</option><option>CIF</option><option>EXW</option><option>FAS</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>Material cost (USD/MT)</label><input id="q_cost" type="number"></div>
+      <div><label>Freight per container (USD, for CFR/CIF)</label><input id="q_freight" type="number" value="0"></div>
+      <div><label>Margin (%)</label><input id="q_margin" type="number" value="12"></div>
+    </div>
+    <div class="row">
+      <div><label>Destination port</label><input id="q_dest" placeholder="e.g. Haiphong, Vietnam"></div>
+      <div><label>Payment terms</label><select id="q_pay"><option>30% advance, 70% against copy of B/L</option><option>LC at sight</option><option>100% advance</option><option>CAD (cash against documents)</option></select></div>
+      <div><label>Valid for (days)</label><input id="q_valid" type="number" value="7"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button onclick="calcQuote()">Calculate</button>
+      <button class="ghost" id="qAiBtn" onclick="aiPrice()">Ask Gemini: is this price fair?</button>
+    </div>
+    <p id="qStatus" class="status"></p>
+    <div id="qAi"></div>
+  </div>
+  <div class="card hidden" id="qOut">
+    <div class="grid" id="qGrid"></div>
+    <div class="row" style="margin-top:12px"><button onclick="makeQuoteDoc()">Create quotation (PDF)</button></div>
+  </div>
+  <div id="quoteWrap" class="hidden">
+    <div id="quoteDoc"></div>
+    <div class="row" style="margin-top:12px"><button onclick="window.print()">Print / Save as PDF</button></div>
+  </div>
+</section>
+
+<!-- ============ MARKET INSIGHTS ============ -->
+<section class="page" id="p-market">
+  <div class="card">
+    <h2>Market insights</h2>
+    <div class="row">
+      <div><label>Material</label><select id="k_mat"></select></div>
+      <div><label>Focus (optional)</label><input id="k_focus" placeholder="e.g. Southeast Asia, price trend, import rules"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="kBtn" onclick="marketInsights()">Get live insights</button></div>
+    <p id="kStatus" class="status"></p>
+  </div>
+  <div class="card hidden" id="kOut"><h2>Report</h2><div id="kText"></div><div id="kSrc" class="status" style="margin-top:12px"></div></div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="page" id="p-settings">
+  <div class="card">
+    <h2>Settings</h2>
+    <label>Gemini API key (from aistudio.google.com)</label><input id="set_key" type="password">
+    <label>Gemini model</label><input id="set_model" value="gemini-flash-latest">
+    <div class="row">
+      <div><label>Company name</label><input id="set_company" value="Cybells Technologies Inc"></div>
+      <div><label>Your name</label><input id="set_name"></div>
+    </div>
+    <div class="row">
+      <div><label>Email</label><input id="set_email"></div>
+      <div><label>Phone / WhatsApp</label><input id="set_phone"></div>
+      <div><label>Website</label><input id="set_web"></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button onclick="saveSettings()">Save settings</button>
+      <button class="ghost" onclick="loadDemo()">Load demo data</button>
+      <button class="ghost" onclick="clearAll()">Clear all data</button>
+    </div>
+    <p id="setStatus" class="status"></p>
+  </div>
+</section>
+</main>
+
+<script>
+/* ================= STORAGE & HELPERS ================= */
+const $ = id => document.getElementById(id);
+const DB = { materials: [], leads: [], settings: {} };
+try { Object.assign(DB, JSON.parse(localStorage.getItem("recyclink") || "{}")); } catch (e) {}
+function persist() { try { localStorage.setItem("recyclink", JSON.stringify(DB)); } catch (e) {} }
+const S = k => DB.settings[k];
+const esc = s => String(s ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = n => "$" + (Math.round((+n || 0) * 100) / 100).toLocaleString();
+const STAGES = ["New", "Contacted", "Replied", "Sample / photos sent", "Negotiating", "Won", "Lost"];
+const matName = m => m ? `${m.type} ${m.form} ${m.grade}${m.color ? " – " + m.color : ""}` : "—";
+const getMat = id => DB.materials.find(m => String(m.id) === String(id));
+const getLead = id => DB.leads.find(l => String(l.id) === String(id));
+function copyEl(id) { navigator.clipboard.writeText($(id).textContent); }
+
+$("nav").onclick = e => { if (e.target.dataset.p) go(e.target.dataset.p); };
+function go(p) {
+  document.querySelectorAll(".page").forEach(x => x.classList.toggle("on", x.id === "p-" + p));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  refreshAll(); window.scrollTo(0, 0);
+}
+
+/* ================= GEMINI ================= */
+// mode: "json" (structured output), "search" (Google Search grounding), or plain text
+async function gemini(parts, { schema, search } = {}) {
+  if (!S("key")) { go("settings"); throw new Error("Add your Gemini API key in Settings first."); }
+  const body = { contents: [{ parts }], generationConfig: { temperature: search ? 0.3 : 0.4 } };
+  if (schema) { body.generationConfig.responseMimeType = "application/json"; body.generationConfig.responseSchema = schema; }
+  if (search) body.tools = [{ google_search: {} }];
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${S("model") || "gemini-flash-latest"}:generateContent`, {
+    method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": S("key") }, body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || res.statusText);
+  const cand = data.candidates?.[0] || {};
+  const text = (cand.content?.parts || []).map(p => p.text || "").join("");
+  const sources = (cand.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(Boolean);
+  return { text, sources, json: schema ? JSON.parse(text) : null };
+}
+function parseJSON(text) {
+  const m = text.match(/```(?:json)?\s*([\s\S]*?)```/) || [null, text.slice(text.search(/[\[{]/), Math.max(text.lastIndexOf("]"), text.lastIndexOf("}")) + 1)];
+  return JSON.parse(m[1]);
+}
+const matPrompt = m => `Material: ${matName(m)}. Origin: ${m.origin || "?"}. Quantity: ${m.qty || "?"} MT/month. Loading port: ${m.port || "?"}. Target price: ${m.price ? "$" + m.price + "/MT" : "not set"}. Specs: ${m.notes || "none"}. AI quality notes: ${m.ai?.quality_summary || "none"}.`;
+
+/* ================= 1. MATERIAL ANALYZER ================= */
+let mPhoto = null, mDraft = null;
+const mDrop = $("mDrop");
+mDrop.onclick = () => $("mFile").click();
+mDrop.ondragover = e => { e.preventDefault(); mDrop.classList.add("hover"); };
+mDrop.ondragleave = () => mDrop.classList.remove("hover");
+mDrop.ondrop = e => { e.preventDefault(); mDrop.classList.remove("hover"); readPhoto(e.dataTransfer.files[0]); };
+$("mFile").onchange = e => readPhoto(e.target.files[0]);
+function readPhoto(f) {
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { mPhoto = { mime: f.type || "image/jpeg", b64: r.result.split(",")[1] }; mDrop.innerHTML = "✅ " + esc(f.name) + " — tap to change"; mDrop.appendChild($("mFile")); };
+  r.readAsDataURL(f);
+}
+function readMatForm() {
+  return { type: $("m_type").value, form: $("m_form").value, grade: $("m_grade").value, color: $("m_color").value, origin: $("m_origin").value,
+    qty: +$("m_qty").value || 0, price: +$("m_price").value || 0, port: $("m_port").value, notes: $("m_notes").value };
+}
+async function analyzeMaterial() {
+  const m = readMatForm();
+  $("mBtn").disabled = true; $("mStatus").textContent = "⏳ Gemini is analyzing the material…";
+  try {
+    const parts = [];
+    if (mPhoto) parts.push({ inline_data: { mime_type: mPhoto.mime, data: mPhoto.b64 } });
+    parts.push({ text: `You are a senior recycled-plastics trader and quality inspector.
+${matPrompt(m)}
+${mPhoto ? "A photo of the material is attached. Inspect it carefully: contamination (paper, labels, metal, dirt, moisture), color consistency, mixed polymers, printing, bale density/strapping." : "No photo provided; base the assessment on the specs."}
+Give an honest grade and the details a buyer would ask about. Prices are rough indications only.` });
+    const { json } = await gemini(parts, { schema: { type: "OBJECT", properties: {
+      ai_grade: { type: "STRING", description: "A, B or C grade with a short label, e.g. 'A – 98/2 clean natural film'" },
+      contamination_estimate: { type: "STRING" }, quality_summary: { type: "STRING" },
+      issues: { type: "ARRAY", items: { type: "STRING" } },
+      buyer_types: { type: "ARRAY", items: { type: "STRING" } }, end_uses: { type: "ARRAY", items: { type: "STRING" } },
+      top_import_markets: { type: "ARRAY", items: { type: "STRING" } },
+      hs_code: { type: "STRING", description: "Likely HS code for plastic waste/scrap of this polymer" },
+      indicative_price_range_usd_mt: { type: "STRING" }, mt_per_40hc: { type: "NUMBER" },
+      listing_title: { type: "STRING", description: "Short professional marketplace title" } },
+      required: ["ai_grade", "quality_summary", "buyer_types", "end_uses", "top_import_markets", "listing_title"] } });
+    mDraft = { ...m, ai: json };
+    const f = (l, v) => `<div class="field"><b>${l}</b>${esc(v)}</div>`;
+    $("mGrid").innerHTML = f("AI grade", json.ai_grade) + f("Contamination", json.contamination_estimate) + f("HS code (verify)", json.hs_code) +
+      f("Indicative price", json.indicative_price_range_usd_mt) + f("Approx. MT per 40HC", json.mt_per_40hc) + f("Top import markets", (json.top_import_markets || []).join(", ")) +
+      `<div class="field" style="grid-column:1/-1"><b>Quality summary</b>${esc(json.quality_summary)}</div>`;
+    $("mFlags").innerHTML = (json.issues || []).map(i => `<div class="flag">⚠️ ${esc(i)}</div>`).join("");
+    $("mBuyers").textContent = (json.buyer_types || []).join(", ");
+    $("mUses").textContent = (json.end_uses || []).join(", ");
+    $("mTitle").textContent = json.listing_title;
+    $("mOut").classList.remove("hidden"); $("mStatus").textContent = "✅ Done. Check the report, then save.";
+  } catch (e) { $("mStatus").textContent = "❌ " + e.message; }
+  finally { $("mBtn").disabled = false; }
+}
+function saveMaterial() {
+  if (!mDraft) mDraft = readMatForm();
+  DB.materials.unshift({ ...mDraft, id: Date.now() }); mDraft = null; persist();
+  $("mOut").classList.add("hidden"); $("mStatus").textContent = "✅ Saved."; go("dash");
+}
+function delMat(id) { DB.materials = DB.materials.filter(m => m.id !== id); persist(); refreshAll(); }
+
+/* ================= 2. BUYER MATCHER ================= */
+let lastBuyers = [];
+async function findBuyers() {
+  const m = getMat($("b_mat").value);
+  if (!m) return alert("Add or choose a material first.");
+  $("bBtn").disabled = true; $("bStatus").textContent = "⏳ Gemini is searching the web for buyers… (15–40 sec)";
+  try {
+    const { text, sources } = await gemini([{ text: `You are a business-development researcher for a recycled plastics exporter.
+${matPrompt(m)}
+Target country/region: ${$("b_country").value || "any country that imports this material"}. Buyer type wanted: ${$("b_type").value}.
+Use Google Search to find 6–8 REAL companies that are likely to buy this material (recyclers, pelletizers, manufacturers using recycled content, importers).
+Only include companies you found in search results. Do not invent companies, emails or phone numbers. If a contact is not public, write "Not found".
+Also note any import restrictions on plastic scrap for that country (licences, bans, Basel Convention rules).
+Return ONLY JSON in a \`\`\`json block with this shape:
+{"buyers":[{"company":"","country":"","city":"","website":"","what_they_do":"","why_match":"","fit_score":0-100,"public_contact":""}],
+ "import_rules_note":"", "outreach_tip":""}` }], { search: true });
+    const data = parseJSON(text);
+    lastBuyers = (data.buyers || []).map(b => ({ ...b, material_id: m.id }));
+    $("bOut").innerHTML =
+      (data.import_rules_note ? `<div class="note"><b>Import rules:</b> ${esc(data.import_rules_note)}</div>` : "") +
+      (data.outreach_tip ? `<div class="note" style="border-color:var(--accent)"><b>Outreach tip:</b> ${esc(data.outreach_tip)}</div>` : "") +
+      lastBuyers.map((b, i) => `<div class="buyer"><div class="row" style="align-items:start">
+        <div style="flex:4"><h3>${esc(b.company)}</h3><div class="status">${esc(b.city)}${b.city ? ", " : ""}${esc(b.country)} · ${b.website && b.website !== "Not found" ? `<a href="${esc(b.website.startsWith("http") ? b.website : "https://" + b.website)}" target="_blank" rel="noopener">${esc(b.website)}</a>` : "no website found"}</div>
+        <p style="margin:8px 0 4px">${esc(b.what_they_do)}</p><p class="status" style="margin:0">✅ ${esc(b.why_match)}</p>
+        <p class="status" style="margin:4px 0 0">📞 ${esc(b.public_contact)}</p></div>
+        <div style="flex:1;text-align:right"><div class="score" style="color:${b.fit_score >= 75 ? "var(--accent)" : b.fit_score >= 50 ? "var(--warn)" : "var(--bad)"}">${+b.fit_score || 0}%</div><div class="status">fit</div>
+        <button class="sm" style="margin-top:8px" onclick="addBuyerLead(${i})">+ Add lead</button></div></div></div>`).join("") +
+      (sources.length ? `<div class="card"><h2>Sources</h2>${sources.map(s => `<div><a href="${esc(s.uri)}" target="_blank" rel="noopener">${esc(s.title || s.uri)}</a></div>`).join("")}</div>` : "");
+    $("bOut").classList.remove("hidden"); $("bStatus").textContent = `✅ Found ${lastBuyers.length} potential buyers. Verify each before trading.`;
+  } catch (e) { $("bStatus").textContent = "❌ " + e.message + " (try again: web search answers sometimes come back in a different format)"; }
+  finally { $("bBtn").disabled = false; }
+}
+function addBuyerLead(i) {
+  const b = lastBuyers[i];
+  DB.leads.unshift({ id: Date.now(), name: b.company, country: b.country, contact: b.public_contact, website: b.website, material_id: b.material_id,
+    fit: b.fit_score, notes: b.why_match, stage: "New", created: new Date().toISOString() });
+  persist(); refreshAll(); event.target.textContent = "✓ Added"; event.target.disabled = true;
+}
+async function matchReq() {
+  const m = getMat($("r_mat").value);
+  if (!m || !$("r_text").value.trim()) return alert("Choose a material and paste the buyer requirement.");
+  $("rBtn").disabled = true; $("rStatus").textContent = "⏳ Checking…";
+  try {
+    const { json } = await gemini([{ text: `You are a recycled plastics trader. Compare our material to this buyer's requirement.
+OUR MATERIAL: ${matPrompt(m)}
+BUYER REQUIREMENT: ${$("r_text").value}
+Score the fit honestly and list what matches, what doesn't, and questions to ask the buyer. Also flag any scam warning signs (e.g. unrealistic prices, pressure for full payment terms in buyer's favour, free-mail addresses for large companies).` }],
+      { schema: { type: "OBJECT", properties: { fit_score: { type: "NUMBER" }, verdict: { type: "STRING" },
+        matches: { type: "ARRAY", items: { type: "STRING" } }, gaps: { type: "ARRAY", items: { type: "STRING" } },
+        questions: { type: "ARRAY", items: { type: "STRING" } }, risk_flags: { type: "ARRAY", items: { type: "STRING" } } },
+        required: ["fit_score", "verdict", "matches", "gaps", "questions", "risk_flags"] } });
+    const li = a => (a || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li>None</li>";
+    $("rOut").innerHTML = `<div class="buyer"><div class="score" style="color:${json.fit_score >= 75 ? "var(--accent)" : json.fit_score >= 50 ? "var(--warn)" : "var(--bad)"}">${json.fit_score}% match</div>
+      <p><b>${esc(json.verdict)}</b></p><b>✅ Matches</b><ul>${li(json.matches)}</ul><b>❌ Gaps</b><ul>${li(json.gaps)}</ul>
+      <b>❓ Ask the buyer</b><ul>${li(json.questions)}</ul><b>🚩 Risk flags</b><ul>${li(json.risk_flags)}</ul></div>`;
+    $("rStatus").textContent = "";
+  } catch (e) { $("rStatus").textContent = "❌ " + e.message; }
+  finally { $("rBtn").disabled = false; }
+}
+
+/* ================= 3. LEADS ================= */
+function addLeadManual() {
+  if (!$("l_name").value.trim()) return alert("Enter a company name.");
+  DB.leads.unshift({ id: Date.now(), name: $("l_name").value.trim(), country: $("l_country").value, contact: $("l_contact").value,
+    website: $("l_web").value, material_id: $("l_mat").value, stage: "New", created: new Date().toISOString() });
+  ["l_name", "l_country", "l_contact", "l_web"].forEach(i => $(i).value = ""); persist(); refreshAll();
+}
+function setLead(id, k, v) { const l = getLead(id); l[k] = v; persist(); refreshAll(); }
+function delLead(id) { DB.leads = DB.leads.filter(l => l.id !== id); persist(); refreshAll(); }
+function writeTo(id) { go("sales"); $("s_lead").value = id; const l = getLead(id); if (l?.material_id) $("s_mat").value = l.material_id; }
+
+/* ================= 4. SALES ASSISTANT ================= */
+async function draftSales() {
+  const l = getLead($("s_lead").value), m = getMat($("s_mat").value);
+  if (!m) return alert("Choose a material.");
+  $("sBtn").disabled = true; $("sStatus").textContent = "⏳ Drafting…";
+  try {
+    const { text } = await gemini([{ text: `You are an experienced export sales manager at ${S("company") || "our company"}, a recycled plastics supplier.
+Write: ${$("s_type").value}.
+To: ${l ? `${l.name} (${l.country}). What we know: ${l.notes || "n/a"}` : "a potential buyer"}.
+${matPrompt(m)}
+Sender: ${S("name") || "[Your name]"}, ${S("company") || ""}, ${S("email") || ""}, ${S("phone") || ""}, ${S("website") || ""}.
+Extra notes: ${$("s_notes").value || "none"}.
+Rules: professional, concise, specific numbers, a clear call to action (e.g. request specs/photos/loading video, ask target price & destination port).
+No exaggerated claims. For emails start with "Subject:". Write in ${$("s_lang").value}${$("s_lang").value !== "English" ? ", then add an English translation below a line" : ""}.` }]);
+    $("sText").textContent = text.trim(); $("sOut").classList.remove("hidden"); $("sStatus").textContent = "";
+  } catch (e) { $("sStatus").textContent = "❌ " + e.message; }
+  finally { $("sBtn").disabled = false; }
+}
+function emailIt() {
+  const t = $("sText").textContent, sub = (t.match(/^Subject:\s*(.*)$/m) || [])[1] || "";
+  const l = getLead($("s_lead").value), to = l?.contact && l.contact.includes("@") ? (l.contact.match(/\S+@\S+/) || [""])[0] : "";
+  location.href = `mailto:${to}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(t.replace(/^Subject:.*\n?/m, "").trim())}`;
+}
+function waIt() {
+  const l = getLead($("s_lead").value), ph = (l?.contact || "").match(/\+?\d[\d\s-]{7,}/);
+  window.open("https://wa.me/" + (ph ? ph[0].replace(/\D/g, "") : "") + "?text=" + encodeURIComponent($("sText").textContent));
+}
+function markContacted() { const l = getLead($("s_lead").value); if (l && l.stage === "New") { l.stage = "Contacted"; persist(); refreshAll(); alert("Lead moved to Contacted."); } }
+
+/* ================= 5. QUOTE ================= */
+function fillQuote() {
+  const m = getMat($("q_mat").value); if (!m) return;
+  $("q_qty").value = m.qty || ""; $("q_cost").value = m.price || "";
+  if (m.ai?.mt_per_40hc) $("q_per").value = m.ai.mt_per_40hc;
+}
+let Q = null;
+function calcQuote() {
+  const v = id => +$(id).value || 0;
+  const qty = v("q_qty"), per = v("q_per") || 1, cost = v("q_cost"), margin = v("q_margin"), inc = $("q_inc").value;
+  const containers = Math.ceil(qty / per), freightMt = ["CFR", "CIF"].includes(inc) ? v("q_freight") / per : 0;
+  const insMt = inc === "CIF" ? (cost * (1 + margin / 100) + freightMt) * 0.003 : 0;
+  const price = cost * (1 + margin / 100) + freightMt + insMt, total = price * qty, profit = (cost * margin / 100) * qty;
+  Q = { qty, per, containers, price, total, profit, inc, freightMt, insMt };
+  const f = (l, x) => `<div class="field"><b>${l}</b><span class="big">${x}</span></div>`;
+  $("qGrid").innerHTML = f(`Price (USD/MT ${inc})`, usd(price)) + f("Total value", usd(total)) + f("Containers (40HC)", containers) +
+    f("Freight / MT", usd(freightMt)) + f("Your profit", usd(profit));
+  $("qOut").classList.remove("hidden");
+}
+async function aiPrice() {
+  const m = getMat($("q_mat").value); if (!m) return alert("Choose a material.");
+  if (!Q) calcQuote();
+  $("qAiBtn").disabled = true; $("qStatus").textContent = "⏳ Gemini is checking current market prices…";
+  try {
+    const { text, sources } = await gemini([{ text: `${matPrompt(m)}
+We plan to quote ${usd(Q.price)}/MT ${Q.inc} ${$("q_dest").value || ""} for ${Q.qty} MT.
+Using Google Search, check current recycled ${m.type} ${m.form.toLowerCase()} prices and say in 4–6 short bullet points whether our price is low, fair, or high, with the price range you found and its date/source.
+Keep it practical. If data is unclear, say so.` }], { search: true });
+    $("qAi").innerHTML = `<div class="buyer" style="margin-top:12px"><pre>${esc(text.trim())}</pre>${sources.length ? `<div class="status" style="margin-top:8px">Sources: ${sources.map(s => `<a href="${esc(s.uri)}" target="_blank" rel="noopener">${esc(s.title || "link")}</a>`).join(" · ")}</div>` : ""}</div>`;
+    $("qStatus").textContent = "";
+  } catch (e) { $("qStatus").textContent = "❌ " + e.message; }
+  finally { $("qAiBtn").disabled = false; }
+}
+function makeQuoteDoc() {
+  const m = getMat($("q_mat").value), l = getLead($("q_lead").value); if (!Q || !m) return;
+  const today = new Date(), valid = new Date(today.getTime() + (+$("q_valid").value || 7) * 864e5);
+  $("quoteDoc").innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <div><h2 style="margin:0">${esc(S("company") || "Your Company")}</h2><div style="color:#555">${esc(S("email") || "")} ${esc(S("phone") || "")}<br>${esc(S("website") || "")}</div></div>
+    <div style="text-align:right"><h2 style="margin:0;color:#059669">QUOTATION</h2><div style="color:#555">No. Q-${Date.now().toString().slice(-6)}<br>Date: ${today.toLocaleDateString()}<br>Valid until: ${valid.toLocaleDateString()}</div></div></div>
+    <p><b>To:</b> ${l ? esc(l.name) + ", " + esc(l.country) : "________________"}</p>
+    <table style="width:100%;margin-top:10px"><tr><th>Description</th><th>Qty (MT)</th><th>Unit price (USD/MT)</th><th>Amount (USD)</th></tr>
+    <tr><td>${esc(m.ai?.listing_title || matName(m))}<br><small>Origin: ${esc(m.origin)} · ${esc(m.ai?.ai_grade || m.grade)}</small></td><td>${Q.qty}</td><td>${usd(Q.price)}</td><td>${usd(Q.total)}</td></tr>
+    <tr><th colspan="3">Total (${Q.inc} ${esc($("q_dest").value || m.port || "")})</th><th>${usd(Q.total)}</th></tr></table>
+    <p><b>Terms</b><br>Incoterm: ${Q.inc} ${Q.inc === "FOB" ? esc(m.port || "") : esc($("q_dest").value)} · Loading: ~${Q.per} MT per 40HC, ${Q.containers} container(s)<br>
+    Payment: ${esc($("q_pay").value)}<br>Loading photos/video and inspection available on request. Buyer is responsible for import licences at destination.</p>
+    <p style="margin-top:30px">For ${esc(S("company") || "")}<br><br>______________________<br>${esc(S("name") || "")}</p>`;
+  $("quoteWrap").classList.remove("hidden"); $("quoteWrap").scrollIntoView({ behavior: "smooth" });
+  if (l && ["New", "Contacted", "Replied"].includes(l.stage)) { l.stage = "Negotiating"; persist(); }
+}
+
+/* ================= 6. MARKET INSIGHTS ================= */
+async function marketInsights() {
+  const m = getMat($("k_mat").value); if (!m) return alert("Choose a material.");
+  $("kBtn").disabled = true; $("kStatus").textContent = "⏳ Gemini is researching the market… (15–40 sec)";
+  try {
+    const { text, sources } = await gemini([{ text: `You are a market analyst for recycled plastics. Today is ${new Date().toDateString()}.
+${matPrompt(m)} Focus: ${$("k_focus").value || "best export markets"}.
+Using Google Search, write a short, practical export market brief with these headings:
+1. Current price range (with source & date)  2. Demand trend  3. Top 5 importing countries and why
+4. Import rules / restrictions to watch (Basel Convention, country bans or licences)  5. Three concrete next steps for this exporter.
+Use short bullet points. Be honest when data is uncertain.` }], { search: true });
+    $("kText").innerHTML = mdLite(text);
+    $("kSrc").innerHTML = sources.length ? "Sources: " + sources.map(s => `<a href="${esc(s.uri)}" target="_blank" rel="noopener">${esc(s.title || "link")}</a>`).join(" · ") : "";
+    $("kOut").classList.remove("hidden"); $("kStatus").textContent = "";
+  } catch (e) { $("kStatus").textContent = "❌ " + e.message; }
+  finally { $("kBtn").disabled = false; }
+}
+function mdLite(t) {
+  return esc(t).replace(/^#{1,4}\s*(.*)$/gm, "<h3>$1</h3>").replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+    .replace(/^\s*[-*•]\s+(.*)$/gm, "<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, s => `<ul>${s}</ul>`).replace(/\n{2,}/g, "<br>");
+}
+
+/* ================= DASHBOARD & REFRESH ================= */
+function refreshAll() {
+  const won = DB.leads.filter(l => l.stage === "Won").length, active = DB.leads.filter(l => !["Won", "Lost"].includes(l.stage)).length;
+  const supply = DB.materials.reduce((a, m) => a + (+m.qty || 0), 0);
+  const k = (l, v) => `<div class="card"><b class="status">${l}</b><div class="big">${v}</div></div>`;
+  $("kpis").innerHTML = k("Materials listed", DB.materials.length) + k("Monthly supply", supply.toLocaleString() + " MT") +
+    k("Active leads", active) + k("Deals won", won) + k("Countries reached", new Set(DB.leads.map(l => l.country).filter(Boolean)).size);
+
+  $("matTable").innerHTML = DB.materials.length ? `<tr><th>Material</th><th>Origin</th><th>MT / month</th><th>AI grade</th><th>Leads</th><th></th></tr>` +
+    DB.materials.map(m => `<tr><td><b>${esc(matName(m))}</b><br><small class="status">${esc(m.ai?.listing_title || "")}</small></td><td>${esc(m.origin)}</td>
+      <td>${m.qty || "—"}</td><td>${esc(m.ai?.ai_grade || "Not analyzed")}</td><td>${DB.leads.filter(l => String(l.material_id) === String(m.id)).length}</td>
+      <td><button class="sm" onclick="go('buyers');$('b_mat').value='${m.id}'">Find buyers</button> <button class="sm ghost" onclick="delMat(${m.id})">✕</button></td></tr>`).join("")
+    : `<tr><td class="empty">No materials yet. Go to 🔬 Material Analyzer, or tap "Load demo data" in Settings.</td></tr>`;
+
+  $("pipeline").innerHTML = STAGES.map(s => `<div class="field"><b>${s}</b><span class="big">${DB.leads.filter(l => l.stage === s).length}</span></div>`).join("");
+
+  $("leadTable").innerHTML = DB.leads.length ? `<tr><th>Company</th><th>Material</th><th>Contact</th><th>Fit</th><th>Stage</th><th></th></tr>` +
+    DB.leads.map(l => `<tr><td><b>${esc(l.name)}</b><br><small class="status">${esc(l.country)}${l.website && l.website !== "Not found" ? ` · <a href="${esc(l.website.startsWith("http") ? l.website : "https://" + l.website)}" target="_blank" rel="noopener">site</a>` : ""}</small></td>
+      <td>${esc(matName(getMat(l.material_id)))}</td><td><small>${esc(l.contact)}</small></td><td>${l.fit ? l.fit + "%" : "—"}</td>
+      <td><select onchange="setLead(${l.id},'stage',this.value)">${STAGES.map(s => `<option ${s === l.stage ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+      <td><button class="sm" onclick="writeTo(${l.id})">✉️ Write</button> <button class="sm ghost" onclick="delLead(${l.id})">✕</button></td></tr>`).join("")
+    : `<tr><td class="empty">No leads yet. Use 🌍 Buyer Matcher to find some.</td></tr>`;
+
+  const mOpts = DB.materials.map(m => `<option value="${m.id}">${esc(matName(m))}</option>`).join("");
+  const lOpts = DB.leads.map(l => `<option value="${l.id}">${esc(l.name)} (${esc(l.country)})</option>`).join("");
+  ["b_mat", "r_mat", "s_mat", "q_mat", "k_mat", "l_mat"].forEach(id => { const v = $(id).value; $(id).innerHTML = `<option value="">— choose —</option>` + mOpts; $(id).value = v; });
+  ["s_lead", "q_lead"].forEach(id => { const v = $(id).value; $(id).innerHTML = `<option value="">— none —</option>` + lOpts; $(id).value = v; });
+
+  const map = { set_key: "key", set_model: "model", set_company: "company", set_name: "name", set_email: "email", set_phone: "phone", set_web: "website" };
+  for (const [id, k] of Object.entries(map)) if (S(k) !== undefined && document.activeElement !== $(id)) $(id).value = S(k);
+}
+
+function saveSettings() {
+  const map = { set_key: "key", set_model: "model", set_company: "company", set_name: "name", set_email: "email", set_phone: "phone", set_web: "website" };
+  for (const [id, k] of Object.entries(map)) DB.settings[k] = $(id).value.trim();
+  persist(); $("setStatus").textContent = "✅ Saved on this device."; refreshAll();
+}
+function clearAll() { if (prompt('Type "DELETE" to clear all materials and leads') === "DELETE") { DB.materials = []; DB.leads = []; persist(); refreshAll(); } }
+
+function loadDemo() {
+  const t = Date.now();
+  DB.materials = [
+    { id: t + 1, type: "LDPE", form: "Bales", grade: "A Grade", color: "Natural", origin: "USA", qty: 500, price: 380, port: "Los Angeles, CA",
+      notes: "Post-industrial stretch film, 98/2, no labels, ~22 MT per 40HC",
+      ai: { ai_grade: "A – 98/2 clean natural film", listing_title: "LDPE Natural Film Bales 98/2 – A Grade, USA Origin, 500 MT/month", mt_per_40hc: 22,
+        quality_summary: "Clean post-industrial film, consistent natural color, low contamination.", buyer_types: ["Film recyclers / pelletizers", "Blown-film manufacturers"] } },
+    { id: t + 2, type: "PET", form: "Bales", grade: "B Grade", color: "Clear / light blue", origin: "USA", qty: 200, price: 260, port: "Houston, TX",
+      notes: "Post-consumer bottle bales, caps and labels on", ai: { ai_grade: "B – PCR bottle bales, caps & labels on", listing_title: "PET Bottle Bales Clear/Light Blue – B Grade, USA, 200 MT/month", mt_per_40hc: 20 } }];
+  DB.leads = [
+    { id: t + 10, name: "Demo Buyer – Green Film Recycling Co. (sample)", country: "Vietnam", contact: "buyer@example.com", website: "", material_id: String(t + 1), fit: 88, notes: "Pelletizes LDPE film for blown film", stage: "Negotiating" },
+    { id: t + 11, name: "Demo Buyer – Anatolia Polymers (sample)", country: "Turkey", contact: "+90 000 000 0000", website: "", material_id: String(t + 1), fit: 74, notes: "Imports natural LDPE film", stage: "Contacted" },
+    { id: t + 12, name: "Demo Buyer – PetFiber Industries (sample)", country: "India", contact: "Not found", website: "", material_id: String(t + 2), fit: 65, notes: "Polyester staple fiber from PET flakes", stage: "New" }];
+  if (!DB.settings.company) DB.settings.company = "Cybells Technologies Inc";
+  persist(); go("dash");
+}
+refreshAll();
+</script>
+</body>
+</html>
